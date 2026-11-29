@@ -7,6 +7,9 @@
 ## Session Lifecycle
 
 1. **Start** -> `/gh-start` to create a GitHub issue for the task
+   - This repository is public: never put a PC name, agent or session ID in its issues or comments. Only a comment
+     starting work on a **private** Skar-Audio repository's issue ends with PC (`hostname`), agent and model, session
+     ID and code repo lines.
 2. **Work** -> Read the rules that match your files (`AGENTS.md` → *Path-Triggered Rules*)
 3. **End** -> `/gh-done` to close the issue with results + cleanup temp files
 
