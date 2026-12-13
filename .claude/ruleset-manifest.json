@@ -1,0 +1,56 @@
+{
+	"schemaVersion": 1,
+	"version": "1.0.0",
+	"updatedAt": "2026-12-13",
+	"canonicalRepo": "Skar-Audio/nextjs-tools",
+	"trackingIssue": "Skar-Audio/GlobalIssueTracking#7329",
+	"hashNormalization": "lf-utf8-sha256",
+	"files": [
+		{
+			"path": ".claude/rules/review-and-iteration.md",
+			"scope": "universal",
+			"sha256": "b489bf0703d22208553cf6abe84d1357dbad1390a9fcc725ab66293a9dbaf5c2",
+			"bytes": 4659
+		},
+		{
+			"path": ".claude/rules/writing-style.md",
+			"scope": "universal",
+			"sha256": "a74d7cdb252ce35ecd07a7b13e661e2ca980d373123ad6693418a890201385d8",
+			"bytes": 4266
+		},
+		{
+			"path": ".claude/rules/security-hardening.md",
+			"scope": "universal",
+			"sha256": "cbbd035c2d1dc28808d9508e209250200abeb53b6d907a3849bb73cea79da552",
+			"bytes": 3562
+		},
+		{
+			"path": ".claude/skills/review-gate/SKILL.md",
+			"scope": "universal",
+			"sha256": "317d5eabea2d6d9ee0577d07d4027c3eb46e8ab59893abe12012b8adc4e7f7aa",
+			"bytes": 8078
+		},
+		{
+			"path": ".claude/scripts/verify-ruleset-manifest.mjs",
+			"scope": "universal",
+			"sha256": "6b39fe2652bfc765e458519dd4bdf5cfffa290b10d649863f1463dcfeda15558",
+			"bytes": 9276
+		}
+	],
+	"requiredBridges": ["review-and-iteration.md", "security-hardening.md", "writing-style.md"],
+	"bridgeTemplates": {
+		"standard": {
+			"rulesDir": ".agents/rules",
+			"includePrefix": "../../.claude/rules/"
+		},
+		"personalCustomizationDirClaude": {
+			"whenPersonalCustomizationDir": ".claude",
+			"rulesDir": ".claude/.agents/rules",
+			"includePrefix": "../../rules/"
+		},
+		"personalCustomizationDirOther": {
+			"rulesDir": "<personal_customization_dir>/.agents/rules",
+			"includePrefix": "compute path.posix.relative(rulesDir, '.claude/rules') + '/'"
+		}
+	}
+}
