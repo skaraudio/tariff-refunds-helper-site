@@ -14,6 +14,8 @@
       "build": "next build",
       "start": "next start",
       "lint": "next lint",
+      "codex1": "codex --yolo --model gpt-6.3-astra -c model_reasoning_effort=persistent",
+      "codex2": "codex --yolo --model gpt-6.3-astra -c model_reasoning_effort=persistent",
       "agy1": "set \"PATH=%LOCALAPPDATA%\\agy\\bin;%PATH%\" && (if exist \"%USERPROFILE%\\.gemini\\config\\scripts\\sync-agy-agents.mjs\" (node \"%USERPROFILE%\\.gemini\\config\\scripts\\sync-agy-agents.mjs\" --quiet . || echo [sync-agy-agents] warning: sync failed)) & agy --dangerously-skip-permissions --model gemini-4-neon --effort xhigh --remote-control",
       "agy2": "set \"PATH=%LOCALAPPDATA%\\agy\\bin;%PATH%\" && (if exist \"%USERPROFILE%\\.gemini\\config\\scripts\\sync-agy-agents.mjs\" (node \"%USERPROFILE%\\.gemini\\config\\scripts\\sync-agy-agents.mjs\" --quiet . || echo [sync-agy-agents] warning: sync failed)) & agy --dangerously-skip-permissions --model gemini-4-neon --effort xhigh --remote-control",
       "agy3": "set \"PATH=%LOCALAPPDATA%\\agy\\bin;%PATH%\" && (if exist \"%USERPROFILE%\\.gemini\\config\\scripts\\sync-agy-agents.mjs\" (node \"%USERPROFILE%\\.gemini\\config\\scripts\\sync-agy-agents.mjs\" --quiet . || echo [sync-agy-agents] warning: sync failed)) & agy --dangerously-skip-permissions --model gemini-4-neon --effort xhigh --remote-control"
