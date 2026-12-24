@@ -1,125 +1,178 @@
 ---
 name: browser-workflow-audit
-description: Audit and improve a repository's browser automation, authentication, readiness, capture speed and related instructions when workflow review or benchmarking is requested. Use measured trials and current primary sources; ordinary page viewing alone does not require an audit.
+description: "Audits and speeds up this site's browser automation - page readiness, animated sections, screenshot capture and the agent instructions that describe them - using measured before/after trials. Use when asked to audit, benchmark, fix or speed up a browser, screenshot or Chrome DevTools MCP workflow, or when agents keep capturing zero counters, blank sections or an unfinished result. Not for simply viewing a page (chrome-devtools), testing an app feature, or grading UI (ux-score-gate)."
 ---
 
 # Audit a browser workflow
 
-**Owns:** the requested browser workflow, its helpers, evidence and instruction accuracy.
-**Does not own:** application redesign, production authorization changes, credentials, browser migration,
-or multi-repository publication unless the current request includes them.
+Find what makes the workflow wrong or slow, prove it with a trial, fix only that, and prove the fix. Correct output
+comes first: a faster capture of the wrong state is a regression.
 
-Use the active request for target routes, scope and authorization. Review-only requests end with findings;
-requests to optimize or fix authorize relevant implementation. Follow existing commit/push authorization,
-current branches and concurrent-work rules. This skill does not authorize messages, provider actions or deployment.
+**Owns:** the requested browser workflow, its helpers, its evidence and the accuracy of its instructions.
+**Does not own:** application redesign, browser migration, production auth, credentials, MCP server config, or
+publishing to other repos, unless the current request includes them.
 
-## Establish the actual workflow
+"Your" page, process or directory means one this task created. Leave the rest alone; it may belong to the user or
+another agent.
 
-Resolve the checkout root and read its active instructions, browser/auth guidance and relevant helpers.
-Discover tools and schemas exposed to the current client; a configured server or installed package alone
-does not establish an attached capability. Use the repository's supported browser and dev launcher.
-Query its runtime diagnostics when available. A backend, native app or documentation repo may have no
-browser surface: record that limit and audit applicable guidance without installing a new web stack.
+## Pick the mode
 
-Allocate task-owned scratch through the repository's mechanism and verify its ignore/ownership rules.
-Record the starting branch, HEAD, dirty/staged paths and the exact source/helper versions. Assign one
-browser owner; use authorized subagents for independent source research, review or disjoint repo work.
+| Request | Do | End with |
+| --- | --- | --- |
+| review, audit | Steps 1-4 | Findings, or "nothing worth changing", and no edits |
+| fix, optimize, speed up | Steps 1-6 | Verified change |
+| install or publish across repos | Steps 1-6, then Publish | Verified remote commits |
 
-For each target, identify meaningful URL/query/record identity, expected auth principal or role,
-a positive visible loaded-state criterion, and automatic effects on mount, prefetch, timers and navigation.
-Read handlers: GET can mutate, and an isolated browser profile does not isolate backend data.
-Use authorized records or established containment before the first affected document. Trace actual
-transports; a fetch/XHR override cannot cover server rendering, workers or WebSockets. Check containment
-after navigation and mode changes, which can reload the page. Do not claim a contained test proves
-provider effects or server-side authorization.
+If a request combines modes, use the furthest one it asks for. Repo rules override this skill. If a trial shows one of
+them is wrong, report it, and correct it only if the request includes fixing. This skill grants no permission to deploy,
+send messages, change production auth or write to a provider. Commits and pushes follow the repo's rules.
 
-## Cross-reference consequential claims
+## What this repo already decides
 
-Use a compact evidence ledger: claim, local source/version, attached schema, official URL/date,
-reproduction and resulting decision. Start with the primary tool/framework documentation and relevant
-versioned implementation. Compare conflicting examples with the installed version and a bounded check.
-Do not copy flags or parameters merely because they appear in a current web guide.
+Read the owner before you rely on a row. These are the rules a generic audit gets wrong here.
 
-Useful sources when those tools apply:
+| Topic | Rule | Owner |
+| --- | --- | --- |
+| Uploads persist | Submitting a PDF saves data. Never submit one to time, warm up or retry a workflow; time read-only pages instead. The results panel appears only after an upload, so report it as not measured unless the request allows one. | `.claude/skills/chrome-devtools/SKILL.md`, `.claude/skills/ux-score-gate/SKILL.md` |
+| Zero counters | The three counters start at 0 and stay there, with no error on the page, when `/api/stats` fails. After a good reply they count up for 1.5 s once in view, and they refetch every 30 s. Check the `/api/stats` status and the final numbers, not that the cards are visible. | `components/StatsCounter.jsx` |
+| Blank sections | The sections below the hero start invisible and fade in once when scrolled into view, so a full-page capture of a fresh page can show empty space. Scroll through the page before capturing it. | `components/HowItWorks.jsx`, `components/TariffCodesInfo.jsx` |
+| Upload progress | The progress bar is simulated and stops at 90% until the server answers. It is not a timing source. Judge a result only once the results panel or an error shows. | `components/FileUpload.jsx` |
+| Port | `npm run run2` serves port 3014. `npm run dev` sets no port, so it does not serve the address the docs use. | `package.json` |
+| Browser tools | `.mcp.json` sets up only `next-devtools`. Use the browser tools your client has attached. If there are none, audit from source and say so. | `.mcp.json`, `.claude/skills/ux-score-gate/SKILL.md` |
+| Public repo | Never put a PC name, agent or session ID in its issues or comments. | `.claude/rules/workflow.md` |
 
-- [Chrome DevTools MCP tool reference](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/tool-reference.md)
-  and [configuration](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/configuration.md).
-- [Puppeteer navigation](https://pptr.dev/api/puppeteer.page.goto) and
-  [positive readiness](https://pptr.dev/api/puppeteer.page.waitforfunction).
-- [Navigation Timing](https://www.w3.org/TR/navigation-timing-2/) and
-  [Chrome performance measurements](https://developer.chrome.com/docs/devtools/performance/reference).
+## 1. Map the workflow
 
-Read only sources needed for the actual tool. Prefer local version-matched docs when available, and
-browse current primary references when requested or when a claim may have changed. Record uncertainty
-instead of replacing an unverified statement with another confident claim.
+- If the request names no helper, find what produced the bad output first: the command, file name or session that made
+  it.
+- Read that helper and the browser docs that cover it: `.claude/skills/chrome-devtools/SKILL.md` and
+  `.claude/skills/ux-score-gate/SKILL.md`.
+- List the browser tools attached to this session and read their live schemas. A configured server or installed package
+  is not proof that the tool is attached.
+- Start the app only the way the repo says to: `npm run run2`, which serves `http://localhost:3014`. Reuse it if it is
+  already running. Start it only after the side-effect read in step 2.
+- Put scratch and captures in a new `.claude/temp/workspace/tasks/<task-slug>-<UUID>/` directory, with captures in its
+  `outputs/` folder, and confirm the path is git-ignored.
+- Record host, client, branch, HEAD, dirty files, and tool, browser and helper versions.
+- For each target, write down the exact URL with query, the section or result you need, and an element that appears only
+  when the right data has loaded.
+- One agent drives each browser server. Subagents, if allowed, research, review or edit separate files.
+- Send browser calls one at a time, combine related reads into one script, and take a fresh snapshot before using
+  element UIDs. Do not use an evaluate tool to resubmit a form or skip a navigation wait.
 
-## Measure authentication, readiness and capture separately
+## 2. Contain side effects before the first page load
 
-Use the project's supported authentication flow in an owned browser context. Retain the page/context
-identifier and exact origin. Verify cookie/session reuse through a tokenless read that returns only the
-needed role/status; never export personal cookies, print credentials or save token-bearing URLs.
-Reuse authentication within that context, origin and principal. A new isolated context or confirmed
-auth loss needs bounded recovery; a data skeleton alone is not evidence of auth failure.
-Do not invent credential variable names or relax production auth to make a test pass.
+Even a review can change data, because GET handlers can write. Here a PDF submitted on a local page is saved for real.
+Use a local or test environment unless the request names production, and check what it writes to before trusting the
+word "local". A separate or headless profile isolates cookies, not the database.
 
-Set viewport, DPR and mobile/touch mode before loading the target. Reuse the owned page for consecutive
-checks. Await actions, then verify expected destination and positive content, including significant query
-state and the requested record. Do not accept a prior record, generic shell, network idle or a fixed sleep
-as loaded-data proof. Distinguish successful empty data from loading/error states.
+- Before starting the app, invoking a handler or opening a page, read what it sets off: boot hooks, schedulers and queue
+  workers, then mount, prefetch, timers, navigation and exit, down to the server handlers.
+- Use records you are allowed to change, or block writes at the browser or network layer. Read "Write-safety boundary"
+  in `.claude/skills/ux-score-gate/SKILL.md` before you touch the upload form.
+- A page-level `fetch` or XHR override misses beacons, workers, WebSockets and server rendering.
+- Confirm that the block works from its own record of what it stopped, plus the server log or a read-only query where
+  you can reach one. Check it again after any reload or viewport change. If it is missing, stop, go to `about:blank`,
+  and report what fired as possible writes.
+- A contained run proves nothing about provider effects or server-side authorization.
 
-For Chrome DevTools MCP, inspect the current schema before using `pageId`,
-`waitForStableDom: false`, `includeSnapshot` or screenshot options. Serialize browser calls and combine
-related read-only facts. Get a fresh accessibility snapshot when interaction needs current UIDs.
-Do not use evaluation to replay a submission or evade a navigation tool's waits.
+## 3. Measure readiness and capture separately
 
-Record wall time around awaited tool calls and whole helper processes separately from browser navigation,
-auth, readiness and screenshot timing. Keep the origin, route/query, record/fixtures, viewport/DPR,
-capture mode/format, cache state and success criterion comparable. Alternate variants where feasible;
-three successes per variant can provide a small local median, not statistical significance or a p95.
-Retain failures, timeouts and outliers. Label first visits as such unless cold-start conditions were controlled.
-If variants wait for different data, state that difference instead of calling the result an equivalent speedup.
+**Login.** The site is anonymous, so there is no session to check or reuse. Do not add another app's token. Never print
+or save credentials, cookies or token-bearing URLs, guess credential variable names, or weaken auth to make a run pass.
 
-Prefer the existing ready page for iteration. Use owned disk output when supported; diagnose one
-permission failure and use a sanctioned safe fallback instead of trying alternate path spellings.
-A fresh helper browser does not inherit fixtures or current UI state. Inspect returned content:
-a nominal inline capture may become a server temporary file. Keep document-only and data-ready capture
-claims distinct, and inspect saved images before describing their content.
+**Readiness.** Ready means the final URL, HTTP status, record ID, query-driven state and visible content all match the
+target. Check status yourself: Puppeteer `goto` resolves on 404 and 500, and returns `null` for a same-page fragment
+change. Check query state directly: a page that dropped `?view=full` can still show the right heading. Network idle, a
+stable DOM, a fixed sleep or a page shell is not readiness. Tell a valid empty result apart from loading and from an
+error, and make sure a reused page is not still showing the previous record.
 
-## Improve, challenge and update context
+**Capture.** Set viewport, DPR and mobile/touch before loading. Say whether a capture shows only the document or the
+loaded data, and open every image before describing it. A new helper browser does not inherit your page's stubs, scroll
+position or UI state. If an output path is refused, treat that as final and use an allowed one, never another spelling
+of it. Large inline MCP captures land in the OS temp folder and can hold private data: read the file, then delete it.
 
-Change only an evidenced source of failure, wasted work or misleading instructions. Examples include
-repeated priming, redundant calls, fixed sleeps, oversized captures, stale schemas and shared output paths.
-Validate URLs before attaching auth, preserve query/fragment state, reject failed HTTP/auth/destination
-checks, bound readiness and prevent accidental output overwrite. Keep supported recovery and cleanup.
+**Trials.** Measure the unmodified workflow before editing anything; that is the "before" number.
 
-Exercise the actual changed workflow and relevant failures. Useful cases include a wrong record/query,
-missing content, failed HTTP/auth, a fragment URL, reload/context loss and owned-output rejection.
-Use contained fixtures for unsafe cases. Compare final output as well as latency; a faster incomplete
-screenshot is not an equivalent result. Do not add permanent tests unless requested or locally required.
+- This repo has no capture helper. If the request adds one, time it first against a `127.0.0.1` fixture with fixed
+  delays, dummy data and no real credentials, and say that this measures the helper, not the server.
+- Time the whole helper process and each stage. Count model turns as a stage: they often cost more than the browser
+  work. Navigation Timing has one entry per document, so it does not time client-side route changes.
+- Keep the URL, record, viewport, format, cache state, blocking and success test the same, and alternate variants. If
+  variants wait for different data, it is not a speedup. Report first visits separately.
+- Say which reads were stubbed. A stubbed reply does not measure the server.
+- Run 5 successes per variant, or 3 if a run is expensive. Stop a variant after 3 failures and call it unreliable.
+- Report median, range, and every failure and timeout. A variant that fails more often is not an improvement, however
+  fast its median.
+- Call a variant faster only if the ranges do not overlap; otherwise report no measurable difference. With 3 runs each,
+  two identical variants separate that way about 1 time in 10, so call that result indicative.
 
-Freeze final files/hashes and apply the repository's independent review policy. For a consequential
-instruction rewrite, give an independent agent a realistic request and raw artifacts without the author's
-desired answer; verify scope, next actions and evidence claims. Distinguish native discovery, explicit
-execution and automatic skill selection. Repair confirmed findings and rerun affected checks.
-Stop when correctness holds and remaining variation has no evidenced in-scope improvement; do not chase
-a universal optimum or alter application code solely to improve an audit number.
+## 4. Check claims against the installed version
 
-Update the canonical guidance and necessary pointers, removing stale duplication. Keep measured
-environment-specific facts in a dated evidence reference, not as universal settings for sibling repos.
+For each claim that drives a decision, record the claim, installed version, source (local file, or official URL with
+date), what you reproduced, and the decision. The live schema and version-matched local source beat web docs, which
+track the newest release. Mark anything unproven as unverified.
 
-## Publication and cleanup
+For Chrome DevTools MCP, read [references/chrome-mcp-traps.md](references/chrome-mcp-traps.md) before trusting a
+"successful" navigation or adding a blocking flag. Reproduce tool behavior on a loopback fixture with your own
+`--headless --isolated` server, never in the user's own Chrome.
 
-When multi-repository installation/publication is explicitly requested, inventory actual checkout roots
-and local guidance. Adapt discovery to each repo's canonical skill location and existing links/adapters.
-Do not replace another repo's auth/port/tool instructions with those of the audited example.
+Sources: [MCP tools](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/tool-reference.md),
+[MCP flags](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/configuration.md),
+[Puppeteer goto](https://pptr.dev/api/puppeteer.page.goto),
+[waitForFunction](https://pptr.dev/api/puppeteer.page.waitforfunction),
+[Navigation Timing](https://www.w3.org/TR/navigation-timing-2/),
+[Chrome performance panel](https://developer.chrome.com/docs/devtools/performance/reference).
 
-Delegate disjoint repo/file ownership when requested or required. Preserve dirty work, freeze exact paths,
-validate each copy/adapter and native discovery where available, and commit only owned deliverables.
-Before pushing, inspect remote ancestry: a file-scoped commit can still publish unrelated ancestors.
-Use only an authorized scope-preserving publication method, never a force push or history rewrite.
-Verify remote commit content and expected paths, and report local-only or unavailable remotes explicitly.
+## 5. Fix what the evidence shows
 
-Close only owned extra pages/processes and clean only the retained task directories. If the repository
-uses `screenshot-session-dir.mjs`, keep its returned directory and pass that exact path to `--cleanup`;
-never reap other sessions by age. Report concrete changes, comparable measurements, verification limits
-and actual publication status.
+Common causes: capturing before sections fade in, redundant calls or turns, fixed sleeps, oversized captures, stale
+schemas, shared output paths.
+
+A helper should validate the URL, keep its query and fragment, reject a wrong status or destination, bound every wait,
+refuse to overwrite output, redact tokens from errors, and name the check that failed. A bare timeout does not tell the
+next agent whether the page, the query or the data was wrong.
+
+- Do not change application code only to improve a number.
+- Fix the one canonical instruction file and its pointers, and delete the text it replaces.
+- Put measured numbers in a dated evidence note, not in general rules.
+- Ask before changing MCP server config. Never add URL-blocking flags to a server attached to the user's own Chrome.
+
+## 6. Try to break the fix
+
+Run the changed workflow against missing content, 404 and 500, a failed `/api/stats` reply, a fragment URL, reload, lost
+context and existing output file. A file without a `.pdf` name shows the upload error without sending anything. Use
+blocked or fake data for unsafe cases. Compare final images as well as times. Add permanent tests only if asked or
+required.
+
+Then follow the repo's review policy: `.claude/rules/review-and-iteration.md`, where a skill or rule file needs at least
+one independent review round, and `.claude/rules/subagent-review.md` for code. For a large instruction rewrite, have a
+separate agent try a realistic request from the raw files, without telling it the answer you expect. Fix what it finds
+and rerun the affected cases.
+
+Stop when the output is correct and the trials show no other cost worth fixing in scope.
+
+## Report
+
+1. Result in one line.
+2. Table: target, before, after (if changed), runs, failures.
+3. Findings by severity, or changes by file and line.
+4. What was not verified, and why. Include any possible live write.
+5. Commit, push, pending deploy and cleanup state.
+
+## Publish (only when asked)
+
+Each repo keeps its own version of this skill. Port the generic steps, never copy one repo's version over another's, and
+keep each repo's own auth, port and tool rules. If the request does not name the repos, confirm the list first. Skip
+linked worktrees.
+
+Find each repo's real root, skill location and existing links. Preserve dirty work and commit only your files. Before
+pushing, list the commits the push would send, because unrelated ones can go with it. No force push or history rewrite.
+Verify the remote commit's contents, and name any repo left local-only. Report separately whether each client lists the
+skill, runs it when named, and picks it on its own.
+
+## Clean up
+
+Close your pages and processes and delete your scratch, but keep files the user asked for. Exit handlers can save, so
+where you blocked writes, close the page while the block still holds. Delete only your own task directory, after
+checking its full path. Never clean up by age; that deletes other sessions' work.
