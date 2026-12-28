@@ -127,9 +127,13 @@ Invoke: `"Use the {agent} agent to ..."` or `subagent_type: "{agent}"`.
 
 This repository's agent instructions follow the [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5).
 
-- Agents run on `opus` (Claude Code's alias for the latest Opus), set in each agent's frontmatter. Spawn custom
-  agents without a `model` parameter and built-in agents (Explore, Plan, general-purpose) with `model: "opus"`,
-  except for the `fable` case below.
+- Agents in `.claude/agents/` pin their model in frontmatter (`opus` default; `sonnet` where pinned).
+- **`model-router` (Claude Code):** Spawn custom and built-in (`Explore`, `Plan`, `general-purpose`) agents without `model`
+  so frontmatter pins and `model-router` govern (`explicit_models: ceiling`; state `Read-only, report only` on read-only
+  risky briefs; start built-in review/verification/DA descriptions with `Review ...`, `Verify ...`, `Grader ...`, or
+  `Devil's advocate on ...` — space, never hyphenated — to keep them on the session model). Pass `model` (family alias only)
+  only when Kevin names one, re-running a thin lower-tier result, on a listed `fable` escalation, in a Fable/non-Opus session
+  requiring Opus (`opus`), or on a built-in spawn writing money/orders/stock/production data.
 - Effort: `.claude/settings.json` sets `effortLevel` `high` for sessions, built-in agents and skills without their
   own `effort`; custom agents in `.claude/agents/` pin `effort: xhigh` (`max` where set).
 - Route by the work: delegate to the agent or skill whose description fits, fan out parallel subagents only for

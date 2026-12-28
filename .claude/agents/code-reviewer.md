@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: Use this agent after implementing features to review code for quality, security, performance, and adherence to project standards. Use proactively after any significant implementation. It is the Efficacy lane of .claude/rules/subagent-review.md; a dedicated security pass goes to security-reviewer.
-model: opus
+model: sonnet
 effort: xhigh
 disallowedTools: Edit, Write, NotebookEdit
 color: green
