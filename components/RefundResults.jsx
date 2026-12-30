@@ -1,5 +1,5 @@
 import {motion} from 'framer-motion';
-import {ArrowRight, CheckCircle, Info} from 'lucide-react';
+import {ArrowRight, CircleCheckBig, Info} from 'lucide-react';
 
 function formatUSD(amount) {
    return new Intl.NumberFormat('en-US', {
@@ -56,7 +56,7 @@ export default function RefundResults({ results }) {
          {/* Success banner */}
          <div className="rounded-lg border border-success/30 bg-success/5 px-6 py-5">
             <div className="flex items-start gap-4">
-               <CheckCircle className="mt-0.5 h-6 w-6 shrink-0 text-success" />
+               <CircleCheckBig className="mt-0.5 h-6 w-6 shrink-0 text-success" />
                <div>
                   <h3 className="text-lg font-semibold text-foreground">
                      You May Be Eligible for a Refund

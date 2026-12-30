@@ -1,5 +1,5 @@
 import {motion} from 'framer-motion';
-import {AlertTriangle} from 'lucide-react';
+import {TriangleAlert} from 'lucide-react';
 
 const codes = [
    {
@@ -88,7 +88,7 @@ export default function TariffCodesInfo() {
                className="mt-8 rounded-lg border border-border bg-muted/50 px-6 py-5"
             >
                <div className="flex items-start gap-3">
-                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+                  <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
                   <div>
                      <p className="font-semibold text-foreground">
                         What Was Not Struck Down

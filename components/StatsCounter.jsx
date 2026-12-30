@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { FileText, DollarSign, CheckCircle } from 'lucide-react';
+import { FileText, DollarSign, CircleCheckBig } from 'lucide-react';
 
 function AnimatedNumber({ value, prefix = '', suffix = '', decimals = 0 }) {
    const [display, setDisplay] = useState(0);
@@ -74,7 +74,7 @@ const cards = [
    {
       key: 'eligibleEntries',
       label: 'Eligible Entries',
-      icon: CheckCircle,
+      icon: CircleCheckBig,
       format: (v) => ({ value: v, prefix: '', suffix: '', decimals: 0 }),
    },
 ];

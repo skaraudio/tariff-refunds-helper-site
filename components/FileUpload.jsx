@@ -1,6 +1,6 @@
 import {useCallback, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'framer-motion';
-import {AlertCircle, FileText, Loader2, Upload, X,} from 'lucide-react';
+import {CircleAlert, FileText, LoaderCircle, Upload, X} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import RefundResults from '@/components/RefundResults';
 
@@ -235,7 +235,7 @@ export default function FileUpload() {
                         {/* Processing */}
                         {state === STATES.PROCESSING && (
                            <>
-                              <Loader2 className="mx-auto h-12 w-12 animate-spin text-muted-foreground" />
+                              <LoaderCircle className="mx-auto h-12 w-12 animate-spin text-muted-foreground" />
                               <p className="mt-4 text-base font-semibold text-foreground">
                                  Scanning for IEEPA tariff codes...
                               </p>
@@ -248,7 +248,7 @@ export default function FileUpload() {
                         {/* Error */}
                         {state === STATES.ERROR && (
                            <>
-                              <AlertCircle className="mx-auto h-12 w-12 text-destructive" />
+                              <CircleAlert className="mx-auto h-12 w-12 text-destructive" />
                               <p className="mt-4 text-base font-semibold text-foreground">
                                  {error}
                               </p>

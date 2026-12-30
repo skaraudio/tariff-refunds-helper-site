@@ -21,24 +21,23 @@
       "agy3": "set \"PATH=%LOCALAPPDATA%\\agy\\bin;%PATH%\" && (if exist \"%USERPROFILE%\\.gemini\\config\\scripts\\sync-agy-agents.mjs\" (node \"%USERPROFILE%\\.gemini\\config\\scripts\\sync-agy-agents.mjs\" --quiet . || echo [sync-agy-agents] warning: sync failed)) & agy --dangerously-skip-permissions --model gemini-4-neon --effort xhigh --remote-control"
    },
    "dependencies": {
-      "next": "^16.1.6",
-      "react": "^19.1.0",
-      "react-dom": "^19.1.0",
-      "mysql2": "^3.14.1",
-      "json-sql": "^0.5.0",
-      "tiny-invariant": "^1.3.3",
-      "pdf-parse": "^1.1.1",
-      "formidable": "^3.5.2",
       "clsx": "^2.1.1",
-      "tailwind-merge": "^3.0.2",
-      "lucide-react": "^0.474.0",
-      "class-variance-authority": "^0.7.1",
-      "framer-motion": "^12.4.7"
+      "formidable": "^3.5.6",
+      "framer-motion": "^15.0.4",
+      "json-sql": "^0.5.0",
+      "lucide-react": "^1.97.0",
+      "mysql2": "^3.27.0",
+      "next": "^16.5.3",
+      "pdf-parse": "^1.1.1",
+      "react": "^19.3.1",
+      "react-dom": "^19.3.1",
+      "tailwind-merge": "^3.7.3",
+      "tiny-invariant": "^1.3.3"
    },
    "devDependencies": {
-      "@tailwindcss/postcss": "^4.0.0",
-      "tailwindcss": "^4.0.0",
-      "eslint": "^9",
-      "eslint-config-next": "^16.1.6"
+      "@tailwindcss/postcss": "^4.3.5",
+      "eslint": "^9.39.5",
+      "eslint-config-next": "^16.5.3",
+      "tailwindcss": "^4.3.5"
    }
 }
