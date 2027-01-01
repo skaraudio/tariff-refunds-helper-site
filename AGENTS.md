@@ -82,12 +82,27 @@ total_refund_amount, hts_codes_found JSON, status enum, raw_extracted_text) · `
 ## Frontend Conventions (Neutral-Only)
 
 There is **no shadcn/ui and no `components/ui/`** — components are hand-rolled `div`/`button` elements with
-raw Tailwind utilities. The design is **neutral black-white-gray with minimal accents**, enforced through
-the Tailwind 4 `@theme` tokens in `styles/globals.css`, not a component registry.
+raw Tailwind 4 utilities on a **light-mode-only** neutral black-white-gray palette enforced through the
+`@theme` tokens in `styles/globals.css`, not a component registry.
 
-- Use semantic theme tokens only: `bg-background`, `text-foreground`, `text-muted-foreground`,
-  `bg-muted`, `bg-card`, `border-border`/`border-input`, `text-destructive` (errors), `text-success`.
-- **Never** hardcode palette colors (`text-blue-600`, `bg-green-500`); accents come from tokens.
+- **Neutral tonal stepping & tokens:** Step surfaces cleanly from `bg-background` (`#ffffff`) and `bg-muted/50`
+  (`#fafafa`) bands → elevated `bg-card` (`#ffffff`) panels with `1px border-border` (`#e5e5e5`) → recessed
+  `bg-muted/50` headers over white. Use semantic tokens (`bg-background`, `text-foreground`,
+  `text-muted-foreground`, `bg-muted`, `bg-card`, `bg-primary`/`text-primary-foreground`, `border-border`,
+  `border-input`, `text-destructive`, `text-success`); keep progress bars neutral (`bg-foreground` on
+  `bg-muted`) and non-error state banners neutral (`border-border` + `>= 3:1` cue + `text-foreground`).
+- **Visual-craft bans (Kevin, 2027-01-01):** **Never** hardcode palette/hex colors or decorative gradients,
+  unsanctioned raw electric cobalt blue (`bg-blue-600`, `text-blue-600`, `#2563EB`/`#155DFC`/`#3B82F6`) on
+  neutral surfaces, progress bars, or KPIs, unbordered or `< 1.3:1`-bordered washed-out `amber-50`/`amber-200`
+  lemon banners/chips or full-opacity orange box frames, mixed `rounded-full`/`rounded-md` text-badge confetti
+  (standardize text chips on uniform `rounded-md`), or semantic hue overload (`<= 2` tinted hues/card, `> 50%`
+  dominant routine/positive/final states neutral, no colored status pills on plain counts/HTS codes/dates, tier
+  `> 50%` repetitive exceptions strictly to the critical tier). Preserve owner/human-directed scoped themes;
+  audit and replace any AI-mockup or uncalibrated theme module during redesigns (never grandfather).
+- **WCAG 2.2 AA contrast & redundancy:** `>= 4.5:1` text, `>= 3:1` icons/cues, never color alone (WCAG 1.4.1).
+  Use `text-foreground` (not `text-muted-foreground`, `4.35:1`/`4.47:1`) on solid `bg-muted` or `bg-success/5`,
+  and keep `text-destructive` (`3.76:1`) / `text-success` (`3.30:1`) on icons/borders with `text-foreground`
+  copy.
 - `font-semibold` (not `font-bold`); `tabular-nums` on any displayed number.
 - Animation via `framer-motion`; icons via `lucide-react` only (no other icon libs).
 - Pages use `export default function`; components use `export default function ComponentName`.
@@ -101,7 +116,22 @@ Full detail in `.claude/rules/code-standards.md`.
 > optional permission.
 
 Subagents start with fresh context and do **not** inherit path-triggered rules — inline the relevant rule
-excerpt into the subagent prompt when it will touch a test/throwaway script, a DB module, or an API route.
+excerpt into the subagent prompt when it will touch a test/throwaway script, a DB module, an API route, or UI.
+When spawning `frontend-designer` or any UI agent, include this block verbatim:
+
+> DESIGN RULES: Read `.claude/rules/code-standards.md` (`§UI Standards — Hand-Rolled Tailwind 4, Neutral-Only` and
+> `§Prohibited Practices`) and `styles/globals.css` (`@theme` tokens) before UI work. This repo is light-only with
+> hand-rolled Tailwind 4 components (no shadcn/ui, no `components/ui/`). Default to neutral `@theme` tokens with crisp
+> tonal surface stepping (`bg-background` / `bg-muted/50` bands -> `bg-card` + `1px border-border` -> `bg-muted/50`
+> headers over white) and neutral `bg-foreground` progress bars — no inline palette/hex classes, decorative gradients,
+> unsanctioned electric blue (`blue-600`/`#2563EB`/`#155DFC`/`#3B82F6`), `< 1.3:1` washed `amber-50`/`amber-200`
+> banners/chips or orange box frames, pill confetti/hue overload, or mixed `rounded-full`/`rounded-md` text chips
+> without explicit direction or approved mockup (preserve owner/human-directed scoped themes; audit & replace
+> AI-mockup/uncalibrated themes during redesigns, never grandfather). Keep WCAG 2.2 AA contrast (`>= 4.5:1` text,
+> `>= 3:1` icons/cues — never `text-muted-foreground` on solid `bg-muted` or `bg-success/5`, and keep
+> `text-destructive`/`text-success` on icons/borders with `text-foreground` copy), non-color redundancy (WCAG 1.4.1),
+> `font-semibold` (never `font-bold`), `tabular-nums`, keyboard focus, and recoverable states. Honor explicit human
+> design direction verbatim (owner Kevin wins).
 
 | Agent               | Use for                                              |
 |---------------------|------------------------------------------------------|

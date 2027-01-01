@@ -47,7 +47,11 @@ evidence standard, and return its Reviewer Output Format instead of the summary 
 
 - [ ] DB via `getDB()` (synchronous) / table helpers — parameterized, no interpolation
 - [ ] API routes match the raw method-guarded handler style (`.claude/rules/api-patterns.md`)
-- [ ] UI uses neutral `@theme` tokens — no hardcoded palette colors, no new UI library
+- [ ] UI follows `.claude/rules/code-standards.md` §UI Standards & §Prohibited Practices — neutral `@theme`
+  tokens, tonal surface stepping, WCAG 2.2 AA contrast (no `text-muted-foreground` on solid `bg-muted` or
+  `bg-success/5`; `text-destructive`/`text-success` on icons/borders with `text-foreground` copy), uniform
+  `rounded-md` text chips, pill-fatigue/hue-overload bounds, no hardcoded palette colors (incl. unsanctioned
+  electric blue `blue-600`/`#2563EB`/`#155DFC` or `< 1.3:1` washed `amber-50`/`amber-200`), no new UI library
 - [ ] React hooks closed properly (`}, [deps]` not `};, [deps]`)
 - [ ] No unused imports or variables; early returns to reduce nesting
 - [ ] Throwaway scripts under `.claude/temp/workspace/` follow `.claude/rules/test-files.md`

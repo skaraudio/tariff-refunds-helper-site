@@ -13,20 +13,41 @@ You are a frontend designer expert in React 19, Tailwind CSS 4, framer-motion, a
 
 ## UI Standards — Hand-Rolled Tailwind, Neutral-Only
 
+**Canonical UI rules live in `.claude/rules/code-standards.md`** (`§UI Standards — Hand-Rolled Tailwind 4,
+Neutral-Only` and `§Prohibited Practices`) and `styles/globals.css` (`@theme` tokens) — read both before
+writing or grading UI. Never invent local overrides or fork rules here.
+
+> DESIGN RULES: Read `.claude/rules/code-standards.md` (`§UI Standards — Hand-Rolled Tailwind 4, Neutral-Only` and
+> `§Prohibited Practices`) and `styles/globals.css` (`@theme` tokens) before UI work. This repo is light-only with
+> hand-rolled Tailwind 4 components (no shadcn/ui, no `components/ui/`). Default to neutral `@theme` tokens with crisp
+> tonal surface stepping (`bg-background` / `bg-muted/50` bands -> `bg-card` + `1px border-border` -> `bg-muted/50`
+> headers over white) and neutral `bg-foreground` progress bars — no inline palette/hex classes, decorative gradients,
+> unsanctioned electric blue (`blue-600`/`#2563EB`/`#155DFC`/`#3B82F6`), `< 1.3:1` washed `amber-50`/`amber-200`
+> banners/chips or orange box frames, pill confetti/hue overload, or mixed `rounded-full`/`rounded-md` text chips
+> without explicit direction or approved mockup (preserve owner/human-directed scoped themes; audit & replace
+> AI-mockup/uncalibrated themes during redesigns, never grandfather). Keep WCAG 2.2 AA contrast (`>= 4.5:1` text,
+> `>= 3:1` icons/cues — never `text-muted-foreground` on solid `bg-muted` or `bg-success/5`, and keep
+> `text-destructive`/`text-success` on icons/borders with `text-foreground` copy), non-color redundancy (WCAG 1.4.1),
+> `font-semibold` (never `font-bold`), `tabular-nums`, keyboard focus, and recoverable states. Honor explicit human
+> design direction verbatim (owner Kevin wins).
+
 **This repo has no shadcn/ui and no `components/ui/`.** Build hand-rolled `div`/`button` components with raw
 Tailwind 4 utilities, using the `@theme` tokens defined in `styles/globals.css`. Do not add a UI library.
 Match the existing components in `components/` (e.g. `FileUpload.jsx`, `RefundResults.jsx`).
 
-### Color Philosophy — Neutral Black/White/Gray + Minimal Accent
+### Quick Token Mapping (details in `.claude/rules/code-standards.md`)
 
-| Element        | Correct                              | Wrong            |
-|----------------|--------------------------------------|------------------|
-| Buttons        | `bg-foreground text-background` / `border border-border` | `bg-blue-600`    |
-| Links          | inherit foreground, `hover:underline`| `text-blue-600`  |
-| Secondary text | `text-muted-foreground`              | `text-gray-500`  |
-| Icons          | `text-muted-foreground`              | `text-green-500` |
-| Errors only    | `text-destructive`                   | -                |
-| Success only   | `text-success`                       | `text-green-600` |
+| Element                | Correct                                                              | Wrong                                                                |
+|------------------------|----------------------------------------------------------------------|----------------------------------------------------------------------|
+| Buttons                | `bg-primary text-primary-foreground` / `bg-foreground text-background` / `border border-border` | `bg-blue-600`, `#2563EB`/`#155DFC` |
+| Links                  | inherit foreground, `hover:underline`                                | `text-blue-600`                                                      |
+| Secondary text         | `text-muted-foreground` on white / `bg-muted/50`; `text-foreground` on solid `bg-muted` or tints | `text-gray-500`, `text-muted-foreground` on solid `bg-muted` |
+| Icons                  | `text-muted-foreground`                                              | `text-green-500`, `text-blue-600`                                    |
+| Progress bars          | `bg-foreground` / `bg-primary` on `bg-muted` track                   | `bg-blue-600`, `bg-slate-800`, `bg-amber-700`                        |
+| Non-error banners      | `border-border bg-card` or `bg-muted/50` + `>= 3:1` icon + `text-foreground` | `bg-amber-50 border-amber-200` (`< 1.3:1`), orange box frames |
+| Text badges / chips    | uniform `rounded-md` `border border-border bg-muted text-foreground` | mixed `rounded-full` + `rounded`, pill confetti                      |
+| Errors (icons/borders) | `text-destructive` icon / `border-destructive` + `text-foreground` copy | body-size `text-destructive` (`3.76:1`), `bg-red-500`             |
+| Success (icons/tints)  | `text-success` icon (`border-success/30 bg-success/5`) + `text-foreground` copy | `text-green-600`, solid `bg-success text-success-foreground` (`3.30:1`) |
 
 ### Component Pattern (framer-motion + lucide-react)
 
@@ -98,11 +119,18 @@ const Editor = dynamic(() => import('./editor'), { ssr: false });
 
 ## Prohibited Practices
 
-1. Hardcoded palette colors (`text-green-600`) — use theme tokens
-2. Adding shadcn/ui or any other UI component library
-3. `font-bold` instead of `font-semibold`
-4. Missing `tabular-nums` on displayed numbers
-5. Icon libraries other than `lucide-react`
+Full list in `.claude/rules/code-standards.md` §Prohibited Practices. In brief:
+
+1. Hardcoded palette/hex colors or decorative gradients — including unsanctioned electric blue
+   (`bg-blue-600`, `text-blue-600`, `#2563EB`/`#155DFC`/`#3B82F6`) and `< 1.3:1` washed `amber-50`/`amber-200`
+   banners/chips or orange box frames — use `@theme` tokens
+2. Pill-fatigue / semantic hue overload breaches, mixed `rounded-full`/`rounded-md` text badges, or
+   grandfathering AI-mockup/uncalibrated theme modules during redesigns
+3. Sub-AA contrast (`text-muted-foreground` on solid `bg-muted` or `bg-success/5`, body-size
+   `text-destructive`/`text-success`, solid `bg-success`/`bg-destructive` text fills) or color-only status cues
+4. Adding shadcn/ui or any other UI component library
+5. `font-bold` instead of `font-semibold`, missing `tabular-nums` on displayed numbers, or icon libraries other
+   than `lucide-react`
 
 ## Memory
 

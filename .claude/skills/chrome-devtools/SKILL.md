@@ -47,8 +47,13 @@ Use the Chrome DevTools MCP to drive a real browser against this app's dev serve
 Before exercising the upload flow, read `.claude/skills/ux-score-gate/SKILL.md` §Write-safety boundary.
 Browser availability does not authorize speculative writes to the shared database.
 
-- **Neutral design holds** — page is black/white/gray on `bg-background`; no stray colored buttons/links.
-  Numbers use `tabular-nums`; headings/metrics are `font-semibold`, not `font-bold`.
+- **Neutral design & visual craft hold** (`.claude/rules/code-standards.md` §UI Standards) — crisp neutral
+  tonal stepping (`bg-background` / `bg-muted/50` bands, elevated `bg-card` panels with `1px border-border`),
+  no stray colored buttons/links or unsanctioned electric blue (`blue-600`/`#2563EB`/`#155DFC`), no `< 1.3:1`
+  washed `amber-50`/`amber-200` banners or orange box frames, no pill confetti or semantic hue overload,
+  uniform `rounded-md` text chips in changed regions, WCAG 2.2 AA contrast (no `text-muted-foreground` on
+  solid `bg-muted` or `bg-success/5`; `text-destructive`/`text-success` icons/borders with `text-foreground`
+  copy), `tabular-nums` on numbers, and `font-semibold` (not `font-bold`) on headings/metrics.
 - **Upload flow** (`components/FileUpload.jsx`): drag-and-drop or click-to-browse a PDF from
   `.claude/temp/example-entry-summaries/`; confirm the Uploading → Processing → Success transition and the
   animated `RefundResults` panel (eligible shows refund total + line items; ineligible shows the no-codes

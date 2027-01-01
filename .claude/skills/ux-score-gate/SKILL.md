@@ -90,6 +90,32 @@ Score each check **pass (1) · partial (0.5) · fail (0)**. Dimension score = `s
   viewports actually observed; when no browser is available, identify the score as code/API evidence.
   A static responsive-class read does not establish an observed narrow-viewport render.
 
+### Visual-craft scope & defect attribution
+
+- **Rated extent (avoid false-failing untouched legacy code):** Scope visual-craft, contrast, tonal-stepping,
+  and badge-geometry checks (Usability checks 7–9) to the diff's **rated extent** — the components and regions
+  the diff adds, edits, or rebuilds (the whole page on a full redesign/refresh). Pre-existing defects on
+  unchanged legacy regions outside a confined fix (for example, `Hero.jsx`'s untouched eyebrow chip when
+  `Hero.jsx` is not in the diff) are logged under `PRE-EXISTING / RULE-FORCED:` rather than failing the
+  candidate.
+- **Candidate defects — immediately enforceable, NEVER rule-forced:** Any unsanctioned raw electric cobalt blue
+  (`bg-blue-600`, `text-blue-600`, `#2563EB`/`#155DFC`/`#3B82F6`) on neutral surfaces, progress bars, or KPIs;
+  unbordered or `< 1.3:1`-bordered washed-out `amber-50`/`amber-200` lemon surfaces or full-opacity orange box
+  frames on banners/cards/chips; custom hand-rolled banners, progress bars, or pills; inline raw palette/hex
+  classes or decorative gradients; pill-fatigue / exception-tiering / semantic hue-overload breaches (clauses
+  a–e in `.claude/rules/code-standards.md`); mixed text-badge geometry (`rounded-full` + rectangular); missing
+  tonal surface stepping / flat wireframe finish; WCAG 2.2 AA contrast failures introduced or rebuilt in the
+  diff; and any AI-mockup-derived or uncalibrated theme module (during redesigns/refreshes, audit and replace
+  — never grandfather).
+- **Rule-forced boundary (no shared `components/ui/` badge primitive here):** Because this repo has no
+  `components/ui/` library and all badges/chips are hand-rolled Tailwind 4 elements, components in the diff are
+  directly editable and never rule-forced. A defect is `RULE-FORCED` ONLY when caused exclusively by an
+  unchanged `@theme` token in `styles/globals.css` outside task scope with no compliant token alternative;
+  cite both `.claude/rules/code-standards.md` and `styles/globals.css` under `PRE-EXISTING / RULE-FORCED:`.
+- **Owner precedence:** Honor explicit design direction from Kevin or a human-approved mockup verbatim (owner
+  Kevin wins on conflicts), while auditing unapproved AI-mockup or uncalibrated styling against
+  `.claude/rules/code-standards.md`.
+
 ### Functionality
 
 1. **[G]** Every control the diff added or changed performs its stated action — traced against the API route
@@ -113,10 +139,31 @@ Score each check **pass (1) · partial (0.5) · fail (0)**. Dimension score = `s
    `upload_hash`). Leave scored, mark N/A with this reason.
 5. Every error path renders a plain-language message, never a raw `{error}` object or stack text.
 6. No dead end — a not-eligible or error result still offers a way to try another file.
-7. **[G]** Design tokens honored — `.claude/rules/code-standards.md` (neutral `@theme` tokens only, no
-   hardcoded palette classes, `font-semibold` not `font-bold`, `tabular-nums` on displayed numbers). Grep the
-   changed files for violations; this check is a static source read, not code-path-capped.
-8. Eligible vs. not-eligible is distinguished by text/icon, not color alone.
+7. **[G]** Design tokens, color calibration & WCAG 2.2 AA contrast — `.claude/rules/code-standards.md` within
+   the diff's rated extent: neutral `@theme` tokens only (no hardcoded palette/hex classes or decorative
+   gradients; no unsanctioned electric blue `bg-blue-600`/`text-blue-600`/`#2563EB`/`#155DFC`/`#3B82F6` on
+   neutral surfaces, progress bars, or KPIs; no `< 1.3:1` washed `amber-50`/`amber-200` surfaces or garish
+   full-opacity orange box frames on non-error banners; `font-semibold` not `font-bold` on headings/metrics;
+   `tabular-nums` on displayed numbers; WCAG 2.2 AA contrast `>= 4.5:1` normal text and `>= 3:1` icons/cues —
+   specifically no `text-muted-foreground` on solid `bg-muted`/`bg-secondary`/`bg-accent` or `bg-success/5`,
+   and no body-size text in `text-destructive`/`text-success` or solid `bg-destructive`/`bg-success` fills).
+   Grep and inspect the changed files; this check is a static source/token audit, not code-path-capped.
+8. Eligible vs. not-eligible, error, and any status or category cue is distinguished by visible text and/or
+   icon shape, never color alone (WCAG 1.4.1).
+9. **[G]** Visual craft, tonal surface stepping & badge discipline — `.claude/rules/code-standards.md` within
+   the diff's rated extent: (1) crisp tonal surface stepping (`bg-background` / `bg-muted/50` bands → elevated
+   `bg-card`/`bg-background` panels with `1px border-border` → recessed `bg-muted/50` headers over white,
+   avoiding flat lifeless wireframes), (2) uniform `rounded-md` geometry (consistent height and `1px` border)
+   across text badges/chips (never mixing oval `rounded-full` text pills with rectangular chips; circular
+   `h-8 w-8` step markers and `6px` dots excluded), (3) quantified pill-fatigue & semantic-overload ceiling
+   clauses (a)–(e) (`<= 2` tinted hues/card or row, `> 50%` dominant routine/positive/final states neutral on
+   unfiltered default views `>= 3` rows, no colored status pills on plain counts/HTS codes/dates, tier `> 50%`
+   repetitive exceptions strictly to the critical/top tier on exception-filtered views `>= 3` rows & dense
+   boards `>= 6` items, and zero overloading one non-neutral hue across unrelated roles), and (4) provenance
+   split on any scoped theme (preserve owner/human-directed; audit & replace AI-mockup/uncalibrated during
+   redesigns). Confirmed static class/policy breaches fail at `0` immediately; rendered visual finish and tonal
+   separation require observed browser screenshots (capped at `0.5` without browser evidence per §0). Unchanged
+   legacy elements outside a confined diff stay `PRE-EXISTING` notes.
 
 ### Ease
 
@@ -147,9 +194,9 @@ Score each check **pass (1) · partial (0.5) · fail (0)**. Dimension score = `s
 Each round is **grade → fix → re-verify → re-grade**. The grader and the fixer are **separate spawns, every
 round**.
 
-1. **Grade.** A fresh `frontend-designer`, given the diff, the task sentence, this rubric, and
-   `.claude/rules/code-standards.md` verbatim — none of which a subagent inherits. It does not edit code, and
-   it is not told the previous round's score or which checks were failing.
+1. **Grade.** A fresh `frontend-designer`, given the diff, the task sentence, this rubric, the `DESIGN RULES:`
+   block from `AGENTS.md`, and `.claude/rules/code-standards.md` verbatim — none of which a subagent inherits.
+   It does not edit code, and it is not told the previous round's score or which checks were failing.
 2. **Decide.** Every scored dimension ≥ 90 and no gating check below 1 → the lane **PASSES**. If unexercised
    checks cap the result, record `BLOCKED` honestly and identify the evidence still needed per §0.
 3. **Fix.** Lowest-scoring dimension first, only its failed checks. No opportunistic restyling.
@@ -196,11 +243,14 @@ Workflow        __   (scored __)
 GATING:         [any [G] check below 1 — blocks regardless of scores]    — or "none"
 FAILED CHECKS:  [dimension · check · evidence · what it would take]      — or "none"
 NOT EXERCISED:  [check · why · capped at 0.5]                            — or "none" (see §0 for escalation)
+PRE-EXISTING / RULE-FORCED: [unchanged legacy item outside rated extent or styles/globals.css token constraint + rule] — or "none"
 REGRESSIONS:    [check that flipped pass -> fail vs the prior round]     — or "none"
 VERDICT:        [PASS | BLOCKED — lowest row __, round __ of 3]
 ```
 
 ---
-*Version: 1.2 (2026-09-04) — browser evidence depends on the active client's attached and authorized tools;
-code-only caps, scoring arithmetic and the shared-database write boundary remain unchanged.
-History: `git log -- .claude/skills/ux-score-gate/SKILL.md`.*
+*Version: 1.3 (2027-01-01) — added visual-craft, color-calibration, WCAG 2.2 AA token-contrast, tonal-stepping,
+pill-fatigue/hue-overload, uniform `rounded-md` badge geometry, and rated-extent vs. rule-forced attribution
+criteria (Kevin's 2027-01-01 visual-craft lesson). 1.2 (2026-09-04) — browser evidence depends on the active
+client's attached and authorized tools; code-only caps, scoring arithmetic and the shared-database write
+boundary remain unchanged. History: `git log -- .claude/skills/ux-score-gate/SKILL.md`.*
